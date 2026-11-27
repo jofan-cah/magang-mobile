@@ -412,61 +412,39 @@ class _LearningAssignmentScreenState extends ConsumerState<LearningAssignmentScr
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: const Color(0xFFFDE68A)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.group_add_rounded, color: Color(0xFFD97706), size: 20),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Belum Terdaftar Kelompok',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF92400E),
-                        ),
-                      ),
-                      Text(
-                        'Bentuk kelompok bersama rekan se-divisi atau tunggu pembagian HR.',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: const Color(0xFFB45309),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.groups_outlined, color: Color(0xFFD97706), size: 22),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => _openCreateGroupModal(asg),
-                icon: const Icon(Icons.person_add_rounded, size: 16),
-                label: Text(
-                  'Bentuk Kelompok Sendiri',
-                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 12),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFD97706),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 0,
-                ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Kelompok Belum Ditentukan',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF92400E),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Nama kelompok & pembagian anggota ditentukan langsung oleh HR / Mentor divisi Anda.',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      color: const Color(0xFFB45309),
+                      height: 1.3,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -476,7 +454,6 @@ class _LearningAssignmentScreenState extends ConsumerState<LearningAssignmentScr
 
     final isLeader = asg['is_leader'] == true;
     final members = (group['members'] as List<dynamic>?) ?? [];
-    final hasSubmission = asg['submission'] != null;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -502,7 +479,23 @@ class _LearningAssignmentScreenState extends ConsumerState<LearningAssignmentScr
                   ),
                 ),
               ),
-              if (isLeader)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: _C.primaryFixed,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Ditentukan HR',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: _C.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              if (isLeader) ...[
+                const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
@@ -514,23 +507,7 @@ class _LearningAssignmentScreenState extends ConsumerState<LearningAssignmentScr
                     style: GoogleFonts.plusJakartaSans(
                       color: _C.success,
                       fontWeight: FontWeight.w700,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ),
-              if (!hasSubmission) ...[
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: () => _confirmLeaveGroup(group['id'], isLeader),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Text(
-                      isLeader ? 'Bubarkan' : 'Keluar',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: _C.danger,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      fontSize: 10,
                     ),
                   ),
                 ),
@@ -574,298 +551,6 @@ class _LearningAssignmentScreenState extends ConsumerState<LearningAssignmentScr
             }).toList(),
           ),
         ],
-      ),
-    );
-  }
-
-  Future<void> _confirmLeaveGroup(dynamic groupId, bool isLeader) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(isLeader ? 'Bubarkan Kelompok?' : 'Keluar dari Kelompok?'),
-        content: Text(
-          isLeader
-              ? 'Kelompok akan dihapus dan semua anggota dapat memilih kelompok baru.'
-              : 'Anda akan keluar dari kelompok ini dan dapat memilih kelompok baru.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(isLeader ? 'Bubarkan' : 'Keluar', style: const TextStyle(color: _C.danger)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      try {
-        await ref.read(magangApiProvider).leaveStudentGroup(groupId);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(isLeader ? 'Kelompok dibubarkan.' : 'Berhasil keluar dari kelompok.')),
-          );
-          _load();
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal: $e'), backgroundColor: _C.danger),
-          );
-        }
-      }
-    }
-  }
-
-  void _openCreateGroupModal(Map<String, dynamic> asg) {
-    final divName = asg['division'] is Map ? (asg['division']['name'] ?? '') : '';
-    final nameCtrl = TextEditingController(text: divName.isNotEmpty ? 'Kelompok $divName' : 'Kelompok');
-    final searchCtrl = TextEditingController();
-    List<dynamic> peers = [];
-    bool peersLoading = true;
-    final Set<int> selectedPeerIds = {};
-    String searchQuery = '';
-    bool isSubmitting = false;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) {
-          if (peersLoading && peers.isEmpty) {
-            ref.read(magangApiProvider).getAvailablePeers(asg['id']).then((data) {
-              setModalState(() {
-                peers = data;
-                peersLoading = false;
-              });
-            }).catchError((err) {
-              setModalState(() {
-                peersLoading = false;
-              });
-            });
-          }
-
-          final filteredPeers = peers.where((p) {
-            final name = (p['name'] ?? '').toString().toLowerCase();
-            return name.contains(searchQuery.toLowerCase());
-          }).toList();
-
-          return Container(
-            padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 24),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: _C.primaryFixed,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.person_add_rounded, color: _C.primary, size: 20),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Bentuk Kelompok Belajar',
-                              style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w800, color: _C.onSurface),
-                            ),
-                            Text(
-                              'Bulan $_selectedMonth • ${asg['title'] ?? ''}',
-                              style: GoogleFonts.plusJakartaSans(fontSize: 11, color: _C.onSurfaceVar),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  Text('Nama Kelompok *', style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: nameCtrl,
-                    decoration: InputDecoration(
-                      hintText: 'Contoh: Kelompok Fiber Pro atau Tim Alpha',
-                      filled: true,
-                      fillColor: _C.background,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _C.outlineVar)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _C.outlineVar)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Pilih Rekan Satu Divisi (${selectedPeerIds.length} dipilih)',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: _C.primaryFixed,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          'Anda jadi Ketua',
-                          style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w700, color: _C.primary),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  TextField(
-                    controller: searchCtrl,
-                    onChanged: (val) => setModalState(() => searchQuery = val),
-                    decoration: InputDecoration(
-                      hintText: 'Cari nama teman se-divisi...',
-                      prefixIcon: const Icon(Icons.search, size: 18, color: _C.onSurfaceVar),
-                      filled: true,
-                      fillColor: _C.background,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: _C.outlineVar)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: _C.outlineVar)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      isDense: true,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  Container(
-                    constraints: const BoxConstraints(maxHeight: 180),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: _C.outlineVar),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: peersLoading
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: CircularProgressIndicator(color: _C.primary),
-                            ),
-                          )
-                        : peers.isEmpty
-                            ? Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Text(
-                                    'Tidak ada rekan yang belum memiliki kelompok di divisi ini.',
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.plusJakartaSans(fontSize: 11, color: _C.onSurfaceVar),
-                                  ),
-                                ),
-                              )
-                            : ListView.separated(
-                                shrinkWrap: true,
-                                itemCount: filteredPeers.length,
-                                separatorBuilder: (_, _) => const Divider(height: 1),
-                                itemBuilder: (ctx, i) {
-                                  final p = filteredPeers[i];
-                                  final id = p['id'] as int;
-                                  final name = p['name'] ?? '-';
-                                  final school = p['school'] ?? '';
-                                  final isChecked = selectedPeerIds.contains(id);
-
-                                  return CheckboxListTile(
-                                    value: isChecked,
-                                    onChanged: (val) {
-                                      setModalState(() {
-                                        if (val == true) {
-                                          selectedPeerIds.add(id);
-                                        } else {
-                                          selectedPeerIds.remove(id);
-                                        }
-                                      });
-                                    },
-                                    dense: true,
-                                    activeColor: _C.primary,
-                                    title: Text(name, style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600)),
-                                    subtitle: school.isNotEmpty ? Text(school, style: GoogleFonts.plusJakartaSans(fontSize: 10, color: _C.onSurfaceVar)) : null,
-                                  );
-                                },
-                              ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: _C.background,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '💡 Rekan yang Anda pilih akan langsung terdaftar di kelompok ini tanpa perlu mendaftar ulang.',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 10.5, color: _C.onSurfaceVar, height: 1.3),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: isSubmitting || nameCtrl.text.trim().isEmpty
-                          ? null
-                          : () async {
-                              setModalState(() => isSubmitting = true);
-                              try {
-                                final res = await ref.read(magangApiProvider).createStudentGroup(
-                                  assignmentId: asg['id'],
-                                  name: nameCtrl.text.trim(),
-                                  memberIds: selectedPeerIds.toList(),
-                                );
-                                if (ctx.mounted) {
-                                  Navigator.pop(ctx);
-                                }
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(res['message'] ?? 'Kelompok berhasil dibuat!')),
-                                  );
-                                  _load();
-                                }
-                              } catch (e) {
-                                setModalState(() => isSubmitting = false);
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Gagal membuat kelompok: $e'), backgroundColor: _C.danger),
-                                  );
-                                }
-                              }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _C.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text(
-                        isSubmitting ? 'Menyimpan...' : 'Bentuk Kelompok',
-                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }
