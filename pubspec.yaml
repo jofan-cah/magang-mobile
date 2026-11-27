@@ -1,7 +1,7 @@
 name: magenta
 description: "Magenta — Aplikasi magang untuk siswa Rasi Group."
 publish_to: 'none'
-version: 1.0.2+5
+version: 1.0.3+6
 
 environment:
   sdk: ^3.10.4
