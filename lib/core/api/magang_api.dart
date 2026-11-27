@@ -643,6 +643,31 @@ class MagangApi {
     return (resp.data['data'] as List<dynamic>?) ?? [];
   }
 
+  Future<List<dynamic>> getAvailablePeers(dynamic assignmentId) async {
+    final resp = await _dio.get('/my/learning-assignments/$assignmentId/peers');
+    return (resp.data['data'] as List<dynamic>?) ?? [];
+  }
+
+  Future<Map<String, dynamic>> createStudentGroup({
+    required dynamic assignmentId,
+    required String name,
+    required List<int> memberIds,
+  }) async {
+    final resp = await _dio.post(
+      '/my/learning-assignments/$assignmentId/create-group',
+      data: {
+        'name': name,
+        'member_ids': memberIds,
+      },
+    );
+    return resp.data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> leaveStudentGroup(dynamic groupId) async {
+    final resp = await _dio.delete('/my/learning-groups/$groupId/leave');
+    return resp.data as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> submitLearningMaterial({
     required String assignmentId,
     String? pptPath,
