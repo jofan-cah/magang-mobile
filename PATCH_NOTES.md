@@ -11,11 +11,18 @@ Dokumentasi riwayat rilis & patch aplikasi **Magenta (`magang-mobile`)** beserta
   - Menghapus logika perbandingan versi di Flutter (`AppVersion.isOutdated`).
   - Splash Screen sekarang hanya mengirim `version`, `build`, dan `platform` ke `GET /api/v1/public/app-version`, lalu mengikuti penuh keputusan `needs_update`, `force_update`, `title`, `message`, `store_url`, dan `notes` dari backend.
   - Ke depannya perubahan aturan/pesan update cukup dilakukan di `pkl-api` tanpa perlu rilis ulang aplikasi mobile.
+- **Pengumuman General & Per Perusahaan + Kategori Info Libur:**
+  - Tambah kategori & filter **Info Libur** di halaman Pengumuman (`/announcements`).
+  - Otomatis menampilkan pengumuman **General (Semua Perusahaan)** + khusus perusahaan penempatan siswa.
 - **Footer Versi Halaman Login:**
   - Menghapus hardcode `v1.0.0` di `login_screen.dart` dan menyinkronkan dengan `AppVersion.display` (`v1.0.6+9`).
 
 ### Backend (`pkl-api`)
-- `GET /api/v1/public/app-version` (`SettingController::appVersion`) sekarang mengevaluasi `version`, `build`, dan `platform` di sisi server dan mengembalikan `needs_update`, `force_update`, `title`, `message`, `store_url`, `store_label`, dan `notes`.
+- `GET /api/v1/public/app-version` (`SettingController::appVersion`) mengevaluasi `version`, `build`, dan `platform` di sisi server dan mengembalikan `needs_update`, `force_update`, `title`, `message`, `store_url`, `store_label`, dan `notes`.
+- Tambah kolom `company_id` pada `pkl_announcements` (migration `2026_12_29_000002_add_company_id_to_pkl_announcements`), kategori `libur`, filter otomatis berdasarkan perusahaan siswa + general, dan endpoint `POST /announcements/{id}/republish` (**Kirim Ulang**).
+
+### Web Admin (`pkl-web`)
+- Tambah pilihan **Target Perusahaan** (*General / Semua Perusahaan* atau *per Perusahaan*), kategori **Info Libur**, dan tombol **Kirim Ulang** pada halaman **Pengumuman (`/announcements`)**.
 
 ---
 
