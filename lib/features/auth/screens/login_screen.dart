@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/app_version.dart';
 import '../../../core/theme/app_theme.dart';
 import '../provider/auth_provider.dart';
 
@@ -351,7 +352,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // Version Footer
                         Center(
                           child: Text(
-                            'v1.0.0 • PT Rasi Bintang Perkasa',
+                            'v${AppVersion.display} • PT Rasi Bintang Perkasa',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: const Color(0xFF94A3B8),

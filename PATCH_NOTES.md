@@ -4,6 +4,21 @@ Dokumentasi riwayat rilis & patch aplikasi **Magenta (`magang-mobile`)** beserta
 
 ---
 
+## v1.0.6+9 — 2026-12-29
+
+### Mobile (`magang-mobile`)
+- **Validasi Update 100% dari Backend (Tanpa Validasi di FE):**
+  - Menghapus logika perbandingan versi di Flutter (`AppVersion.isOutdated`).
+  - Splash Screen sekarang hanya mengirim `version`, `build`, dan `platform` ke `GET /api/v1/public/app-version`, lalu mengikuti penuh keputusan `needs_update`, `force_update`, `title`, `message`, `store_url`, dan `notes` dari backend.
+  - Ke depannya perubahan aturan/pesan update cukup dilakukan di `pkl-api` tanpa perlu rilis ulang aplikasi mobile.
+- **Footer Versi Halaman Login:**
+  - Menghapus hardcode `v1.0.0` di `login_screen.dart` dan menyinkronkan dengan `AppVersion.display` (`v1.0.6+9`).
+
+### Backend (`pkl-api`)
+- `GET /api/v1/public/app-version` (`SettingController::appVersion`) sekarang mengevaluasi `version`, `build`, dan `platform` di sisi server dan mengembalikan `needs_update`, `force_update`, `title`, `message`, `store_url`, `store_label`, dan `notes`.
+
+---
+
 ## v1.0.5+8 — 2026-12-29
 
 ### Mobile (`magang-mobile`)
@@ -11,11 +26,11 @@ Dokumentasi riwayat rilis & patch aplikasi **Magenta (`magang-mobile`)** beserta
   - Tambah tombol **Sertifikat** di Quick Actions Dashboard, menu Profil, dan bottom sheet Profil.
   - Menampilkan status sertifikat (belum terbit / resmi terbit), **preview PDF langsung di dalam aplikasi** (bisa geser halaman Piagam ↔ Daftar Nilai & mode layar penuh), dan tombol **Unduh Sertifikat (PDF)**.
 - **Preview Foto Absensi**:
-  - Menampilkan preview thumbnail **Foto Masuk** & **Foto Pulang** di halaman Absensi Hari Ini serta chip foto di Riwayat Absensi (hanya tampil jika foto tersedia di sistem).
+  - Menampilkan preview thumbnail 2 kolom (Kiri: **Foto Masuk**, Kanan: **Foto Pulang**) di halaman Absensi Hari Ini serta chip foto di Riwayat Absensi (hanya tampil jika foto tersedia di sistem).
   - Klik foto untuk membuka tampilan layar penuh yang bisa di-zoom beserta waktu dan lokasi presensi.
 - **Pengumuman & Surat Edaran (`/announcements`)**:
   - Tambah tombol **Pengumuman** di Quick Actions Dashboard.
-  - Menampilkan daftar pengumuman resmi & surat edaran dengan filter kategori (*Semua*, *Surat Edaran*, *Penting*, *Pengumuman*), detail lengkap, serta tombol buka/preview lampiran (PDF/gambar).
+  - Menampilkan daftar pengumuman resmi & surat edaran dengan filter kategori (*Semua*, *Surat Edaran*, *Penting*, *Pengumuman*), detail lengkap, **preview PDF langsung di dalam aplikasi** (tanpa redirect ke browser), serta tombol **Unduh PDF/File** langsung ke perangkat.
 - **Paksa Update (Force Update) & Redirect Store**:
   - Cek versi otomatis di Splash Screen via `GET /api/v1/public/app-version`.
   - Mendukung pengecekan **versi minimal (`mobile_min_version`)** dan **minimal build/patch (`mobile_min_build`)**.

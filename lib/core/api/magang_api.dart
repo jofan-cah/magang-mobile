@@ -464,9 +464,18 @@ class MagangApi {
   }
 
   // ─── App Version / Force Update ──────────────────────────────────
-  Future<Map<String, dynamic>> getAppVersion() async {
+  Future<Map<String, dynamic>> getAppVersion({
+    required String version,
+    required int build,
+    required String platform,
+  }) async {
     final resp = await _dio.get(
       '/public/app-version',
+      queryParameters: {
+        'version': version,
+        'build': build,
+        'platform': platform,
+      },
       options: Options(
         receiveTimeout: const Duration(seconds: 6),
         sendTimeout: const Duration(seconds: 6),

@@ -116,27 +116,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   Future<bool> _checkAppVersion() async {
     try {
-      final resp = await ref.read(magangApiProvider).getAppVersion();
+      final resp = await ref.read(magangApiProvider).getAppVersion(
+        version: AppVersion.version,
+        build: AppVersion.buildNumber,
+        platform: Platform.isIOS ? 'ios' : 'android',
+      );
       final data = resp['data'] as Map<String, dynamic>?;
       if (data == null || !mounted) return false;
 
-      final minVersion    = (data['mobile_min_version'] as String?)?.trim() ?? AppVersion.version;
-      final minBuild      = int.tryParse('${data['mobile_min_build'] ?? AppVersion.buildNumber}') ?? AppVersion.buildNumber;
-      final latestVersion = (data['mobile_latest_version'] as String?)?.trim() ?? minVersion;
-      final forceUpdate   = data['mobile_force_update'] == true;
-      final playStoreUrl  = (data['mobile_playstore_url'] as String?)?.trim() ?? '';
-      final appStoreUrl   = (data['mobile_appstore_url'] as String?)?.trim() ?? '';
-      final notes         = (data['mobile_update_notes'] as String?)?.trim() ?? '';
+      // Seluruh keputusan & pesan validasi berasal dari backend
+      final needsUpdate = data['needs_update'] == true;
+      if (!needsUpdate) return false;
 
-      if (!AppVersion.isOutdated(minVersion: minVersion, minBuild: minBuild)) {
-        return false;
-      }
-
-      final storeUrl = Platform.isIOS
-          ? (appStoreUrl.isNotEmpty ? appStoreUrl : playStoreUrl)
-          : (playStoreUrl.isNotEmpty ? playStoreUrl : appStoreUrl);
-
-      final storeLabel = Platform.isIOS ? 'App Store' : 'Play Store';
+      final forceUpdate = data['force_update'] == true;
+      final title       = (data['title'] as String?)?.trim() ?? (forceUpdate ? 'Pembaruan Wajib' : 'Pembaruan Tersedia');
+      final message     = (data['message'] as String?)?.trim() ?? 'Pembaruan aplikasi tersedia.';
+      final storeUrl    = (data['store_url'] as String?)?.trim() ?? '';
+      final storeLabel  = (data['store_label'] as String?)?.trim() ?? (Platform.isIOS ? 'App Store' : 'Play Store');
+      final notes       = (data['notes'] as String?)?.trim() ?? '';
 
       await showDialog<void>(
         context: context,
@@ -158,7 +155,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    forceUpdate ? 'Pembaruan Wajib' : 'Pembaruan Tersedia',
+                    title,
                     style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -169,9 +166,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  forceUpdate
-                      ? 'Versi aplikasi kamu (${AppVersion.display}) sudah tidak didukung. Silakan perbarui ke versi $latestVersion (+$minBuild) di $storeLabel untuk melanjutkan.'
-                      : 'Versi terbaru ($latestVersion+$minBuild) sudah tersedia di $storeLabel. Perbarui sekarang untuk fitur dan perbaikan terbaru.',
+                  message,
                   style: GoogleFonts.plusJakartaSans(fontSize: 13, height: 1.5, color: const Color(0xFF475569)),
                 ),
                 if (notes.isNotEmpty) ...[
