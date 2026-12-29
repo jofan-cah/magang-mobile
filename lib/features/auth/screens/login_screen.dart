@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/app_update_guard.dart';
 import '../../../core/app_version.dart';
 import '../../../core/theme/app_theme.dart';
 import '../provider/auth_provider.dart';
@@ -55,6 +56,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     if (!_formKey.currentState!.validate()) {
+      setState(() => _loading = false);
+      return;
+    }
+
+    // Validasi versi aplikasi ke backend sebelum login
+    final blocked = await AppUpdateGuard.checkAndShow(context, ref);
+    if (!mounted) return;
+    if (blocked) {
       setState(() => _loading = false);
       return;
     }
