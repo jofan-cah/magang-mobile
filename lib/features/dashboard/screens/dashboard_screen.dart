@@ -1113,6 +1113,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       (Icons.event_busy_rounded,    'Izin',       '/permits',        Color(0xFF8B5CF6), Color(0xFF6D28D9)),
       (Icons.receipt_long_rounded,  'Reimburse',  '/reimbursements', Color(0xFFF97316), Color(0xFFC2410C)),
       (Icons.badge_rounded,         'ID Card',    '/idcard',         Color(0xFF14B8A6), Color(0xFF0F766E)),
+      (Icons.workspace_premium_rounded, 'Sertifikat', '/certificate', Color(0xFFD97706), Color(0xFFB45309)),
+      (Icons.campaign_rounded,          'Pengumuman', '/announcements', Color(0xFF0284C7), Color(0xFF0369A1)),
       (Icons.edit_note_rounded,     'Laporan',    '/report/create',  Color(0xFFEC4899), Color(0xFFBE185D)),
     ];
 

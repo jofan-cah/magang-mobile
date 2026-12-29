@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -786,6 +787,34 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               ),
             ),
           ],
+          if (t.clockInPhotoUrl != null || t.clockOutPhotoUrl != null) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: t.clockInPhotoUrl != null
+                      ? _AttendancePhotoTile(
+                          label: 'Foto Masuk',
+                          time: ciStr,
+                          url: t.clockInPhotoUrl!,
+                          address: t.clockInAddress,
+                        )
+                      : const _EmptyPhotoSlot(label: 'Foto Masuk'),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: t.clockOutPhotoUrl != null
+                      ? _AttendancePhotoTile(
+                          label: 'Foto Pulang',
+                          time: coStr,
+                          url: t.clockOutPhotoUrl!,
+                          address: t.clockOutAddress,
+                        )
+                      : const _EmptyPhotoSlot(label: 'Foto Pulang'),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -1536,6 +1565,41 @@ class _RiwayatCard extends StatelessWidget {
                     ],
                   ),
                 ],
+                if (a.clockInPhotoUrl != null || a.clockOutPhotoUrl != null) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      if (a.clockInPhotoUrl != null)
+                        _PhotoChip(
+                          label: 'Foto Masuk',
+                          onTap: () => _showAttendancePhotoDialog(
+                            context,
+                            url: a.clockInPhotoUrl!,
+                            title: 'Foto Absen Masuk',
+                            subtitle: a.clockIn != null
+                                ? '${DateFmt.dateFull(a.date)} · ${DateFmt.time(a.clockIn!)}'
+                                : DateFmt.dateFull(a.date),
+                            address: a.clockInAddress,
+                          ),
+                        ),
+                      if (a.clockOutPhotoUrl != null)
+                        _PhotoChip(
+                          label: 'Foto Pulang',
+                          onTap: () => _showAttendancePhotoDialog(
+                            context,
+                            url: a.clockOutPhotoUrl!,
+                            title: 'Foto Absen Pulang',
+                            subtitle: a.clockOut != null
+                                ? '${DateFmt.dateFull(a.date)} · ${DateFmt.time(a.clockOut!)}'
+                                : DateFmt.dateFull(a.date),
+                            address: a.clockOutAddress,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -1558,4 +1622,299 @@ class _RiwayatCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _EmptyPhotoSlot extends StatelessWidget {
+  const _EmptyPhotoSlot({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _C.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _C.outlineVar),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.photo_camera_outlined, size: 22, color: _C.outline),
+                const SizedBox(height: 4),
+                Text(
+                  'Belum ada',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    color: _C.outline,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              children: [
+                const Icon(Icons.photo_camera_outlined, size: 13, color: _C.outline),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: _C.outline,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttendancePhotoTile extends StatelessWidget {
+  const _AttendancePhotoTile({
+    required this.label,
+    required this.url,
+    this.time,
+    this.address,
+  });
+
+  final String label;
+  final String url;
+  final String? time;
+  final String? address;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _showAttendancePhotoDialog(
+        context,
+        url: url,
+        title: label,
+        subtitle: time != null ? 'Pukul $time WIB' : null,
+        address: address,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: _C.background,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _C.outlineVar),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 4 / 3,
+              child: CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (_, _) => const Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: _C.primary,
+                    ),
+                  ),
+                ),
+                errorWidget: (_, _, _) => const Center(
+                  child: Icon(Icons.broken_image_outlined, color: _C.outline),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_camera_outlined, size: 13, color: _C.onSurfaceVar),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: _C.onSurface,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const Icon(Icons.open_in_full_rounded, size: 12, color: _C.outline),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoChip extends StatelessWidget {
+  const _PhotoChip({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: _C.background,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: _C.outlineVar),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.photo_outlined, size: 13, color: _C.primary),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: _C.onSurface,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void _showAttendancePhotoDialog(
+  BuildContext context, {
+  required String url,
+  required String title,
+  String? subtitle,
+  String? address,
+}) {
+  showDialog(
+    context: context,
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: _C.surface,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: _C.onSurface,
+                          ),
+                        ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: _C.onSurfaceVar,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(ctx).size.height * 0.6,
+              ),
+              child: InteractiveViewer(
+                minScale: 1,
+                maxScale: 4,
+                child: CachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.contain,
+                  placeholder: (_, _) => const SizedBox(
+                    height: 220,
+                    child: Center(
+                      child: CircularProgressIndicator(color: _C.primary),
+                    ),
+                  ),
+                  errorWidget: (_, _, _) => const SizedBox(
+                    height: 180,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.broken_image_outlined, size: 36, color: _C.outline),
+                          SizedBox(height: 6),
+                          Text('Foto tidak dapat dimuat'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (address != null && address.trim().isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.location_on_outlined, size: 15, color: _C.onSurfaceVar),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        address,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11.5,
+                          color: _C.onSurfaceVar,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

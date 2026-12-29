@@ -1,0 +1,50 @@
+# Patch Notes — Magenta (Magang Mobile)
+
+Dokumentasi riwayat rilis & patch aplikasi **Magenta (`magang-mobile`)** beserta perubahan terkait di `pkl-api` dan `pkl-web`.
+
+---
+
+## v1.0.5+8 — 2026-12-29
+
+### Mobile (`magang-mobile`)
+- **Sertifikat Magang (`/certificate`)**:
+  - Tambah tombol **Sertifikat** di Quick Actions Dashboard, menu Profil, dan bottom sheet Profil.
+  - Menampilkan status sertifikat (belum terbit / resmi terbit), **preview PDF langsung di dalam aplikasi** (bisa geser halaman Piagam ↔ Daftar Nilai & mode layar penuh), dan tombol **Unduh Sertifikat (PDF)**.
+- **Preview Foto Absensi**:
+  - Menampilkan preview thumbnail **Foto Masuk** & **Foto Pulang** di halaman Absensi Hari Ini serta chip foto di Riwayat Absensi (hanya tampil jika foto tersedia di sistem).
+  - Klik foto untuk membuka tampilan layar penuh yang bisa di-zoom beserta waktu dan lokasi presensi.
+- **Pengumuman & Surat Edaran (`/announcements`)**:
+  - Tambah tombol **Pengumuman** di Quick Actions Dashboard.
+  - Menampilkan daftar pengumuman resmi & surat edaran dengan filter kategori (*Semua*, *Surat Edaran*, *Penting*, *Pengumuman*), detail lengkap, serta tombol buka/preview lampiran (PDF/gambar).
+- **Paksa Update (Force Update) & Redirect Store**:
+  - Cek versi otomatis di Splash Screen via `GET /api/v1/public/app-version`.
+  - Mendukung pengecekan **versi minimal (`mobile_min_version`)** dan **minimal build/patch (`mobile_min_build`)**.
+  - Redirect langsung ke **Google Play Store** (Android) atau **Apple App Store** (iOS) lewat `url_launcher`.
+
+### Backend (`pkl-api`)
+- Tambah kolom `category` & `attachment_path` (`attachment_url`) pada `pkl_announcements` untuk mendukung Surat Edaran & lampiran PDF/gambar (jalankan `php artisan migrate`).
+- Tambah key pengaturan `mobile_min_version`, `mobile_min_build`, `mobile_latest_version`, `mobile_force_update`, `mobile_playstore_url`, `mobile_appstore_url`, `mobile_update_notes` + endpoint publik `GET /api/v1/public/app-version`.
+- Tambah accessor `clock_in_photo_url` & `clock_out_photo_url` pada model `PklAttendance`.
+- Sertifikat: dukung mode **Bypass** penerbitan, perbaikan **QR Code PNG** (tidak lagi double-encoded), perbaikan layout PDF tepat **2 halaman** tanpa terpotong, paksa **nama KAPITAL**, dan update area TTD halaman 2 (TTD QR digital untuk Pembimbing Industri + ruang TTD basah untuk Guru Pembimbing).
+
+### Web Admin (`pkl-web`)
+- Tambah menu **Pengumuman (`/announcements`)** di sidebar admin untuk membuat, mengedit, dan mengunggah lampiran Surat Edaran/Pengumuman.
+- Tambah panel **Versi Aplikasi Mobile & Paksa Update** di halaman **Pengaturan (`/settings`)** untuk mengatur versi minimal, minimal build/patch, toggle Force Update, URL Play Store / App Store, dan catatan update.
+- Halaman **Sertifikat (`/certificates`)**: mode toleransi (tampilkan siswa aktif & selesai dengan status syarat), tombol **Preview** untuk semua siswa, dan tombol **Bypass** dengan konfirmasi.
+- Halaman **Verifikasi Sertifikat Publik (`/verify` & `/verify/:token`)** tanpa login.
+- Paksa input **Nama Lengkap KAPITAL** di form pendaftaran siswa.
+
+---
+
+## v1.0.4+7 — Rilis Sebelumnya
+- Baseline sebelum patch Sertifikat, Preview Foto Absensi, dan Force Update.
+
+---
+
+## Checklist Setiap Kali Rilis Patch Baru
+1. Update `version:` di `magang-mobile/pubspec.yaml` (mis. `1.0.6+9`).
+2. Samakan `AppVersion.version` dan `AppVersion.buildNumber` di `magang-mobile/lib/core/app_version.dart`.
+3. Catat daftar perubahan di file `PATCH_NOTES.md` ini.
+4. Build & upload ke Play Store / App Store.
+5. Setelah live di store, buka **PKL Web → Pengaturan → Versi Aplikasi Mobile & Paksa Update**, lalu sesuaikan **Versi Minimal**, **Minimal Build / Patch**, **URL Store**, dan aktifkan **Paksa Update** jika wajib.
+

@@ -463,6 +463,18 @@ class MagangApi {
     return resp.data as Map<String, dynamic>;
   }
 
+  // ─── App Version / Force Update ──────────────────────────────────
+  Future<Map<String, dynamic>> getAppVersion() async {
+    final resp = await _dio.get(
+      '/public/app-version',
+      options: Options(
+        receiveTimeout: const Duration(seconds: 6),
+        sendTimeout: const Duration(seconds: 6),
+      ),
+    );
+    return resp.data as Map<String, dynamic>;
+  }
+
   // ─── Certificate ─────────────────────────────────────────────────
   Future<Map<String, dynamic>> getMyCertificate() async {
     final resp = await _dio.get('/my/certificate');

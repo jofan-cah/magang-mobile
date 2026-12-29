@@ -576,6 +576,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
+                    onPressed: () => context.push('/certificate'),
+                    icon: const Icon(Icons.workspace_premium_rounded, size: 17, color: Color(0xFFD97706)),
+                    label: const Text('Sertifikat Magang'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _C.onSurface,
+                      side: const BorderSide(color: _C.outlineVar),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      textStyle: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
                     onPressed: () => showChangePasswordSheet(context),
                     icon: const Icon(Icons.lock_reset_rounded, size: 17, color: Color(0xFF7C3AED)),
                     label: const Text('Ubah Kata Sandi (Password)'),

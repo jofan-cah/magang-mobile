@@ -17,6 +17,8 @@ import '../../features/timesheet/screens/timesheet_form_screen.dart';
 import '../../features/reimbursement/screens/reimbursement_screen.dart';
 import '../../features/reimbursement/screens/reimbursement_form_screen.dart';
 import '../../features/idcard/screens/idcard_screen.dart';
+import '../../features/certificate/screens/certificate_screen.dart';
+import '../../features/announcement/screens/announcements_screen.dart';
 import '../../features/schedule/screens/schedule_screen.dart';
 import '../../features/learning/screens/learning_assignment_screen.dart';
 
@@ -79,6 +81,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // ID Card
       GoRoute(path: '/idcard',               builder: (_, _) => const IdCardScreen()),
+
+      // Sertifikat
+      GoRoute(path: '/certificate',          builder: (_, _) => const CertificateScreen()),
+
+      // Pengumuman & Surat Edaran
+      GoRoute(path: '/announcements',        builder: (_, _) => const AnnouncementsScreen()),
 
       // Jadwal
       GoRoute(path: '/schedules',            builder: (_, _) => const ScheduleScreen()),

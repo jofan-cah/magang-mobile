@@ -278,6 +278,18 @@ class ProfileMenuSheet extends ConsumerWidget {
               const SizedBox(height: 8),
 
               _MenuItem(
+                icon: Icons.workspace_premium_rounded,
+                iconColor: const Color(0xFFD97706),
+                title: 'Sertifikat Magang',
+                subtitle: 'Lihat preview & unduh sertifikat PDF',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/certificate');
+                },
+              ),
+              const SizedBox(height: 8),
+
+              _MenuItem(
                 icon: Icons.person_outline_rounded,
                 iconColor: const Color(0xFF2563EB),
                 title: 'Profil Lengkap Saya',
