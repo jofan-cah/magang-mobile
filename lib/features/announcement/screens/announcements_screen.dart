@@ -72,6 +72,7 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
   (String label, Color bg, Color fg, IconData icon) _categoryMeta(String? cat) {
     return switch (cat) {
       'surat_edaran' => ('Surat Edaran', const Color(0xFFFEF3C7), const Color(0xFFB45309), Icons.description_outlined),
+      'libur'        => ('Info Libur',   const Color(0xFFCCFBF1), const Color(0xFF0F766E), Icons.event_available_rounded),
       'penting'      => ('Penting',      const Color(0xFFFEE2E2), const Color(0xFFB91C1C), Icons.priority_high_rounded),
       _              => ('Pengumuman',   const Color(0xFFE0E7FF), const Color(0xFF4338CA), Icons.campaign_rounded),
     };
@@ -376,6 +377,7 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
   Widget build(BuildContext context) {
     const filters = [
       ('all', 'Semua'),
+      ('libur', 'Info Libur'),
       ('surat_edaran', 'Surat Edaran'),
       ('penting', 'Penting'),
       ('pengumuman', 'Pengumuman'),
