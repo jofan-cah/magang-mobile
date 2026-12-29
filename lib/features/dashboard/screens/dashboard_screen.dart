@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/api/magang_api.dart';
+import '../../announcement/announcement_read_store.dart';
 import '../../auth/provider/auth_provider.dart';
 import '../../profile/widgets/profile_menu_sheet.dart';
 import '../provider/dashboard_provider.dart';
@@ -46,6 +47,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   String? _profilePhoto;
   String? _studentNisn;
   String? _studentDivision;
+  int _unreadAnnouncementCount = 0;
+  bool _hasShownUnreadPopup = false;
 
   @override
   void initState() {
@@ -69,7 +72,167 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     Future.microtask(() {
       ref.read(dashboardProvider.notifier).load();
       _loadUserProfile();
+      _checkUnreadAnnouncements(showPopup: true);
     });
+  }
+
+  Future<void> _checkUnreadAnnouncements({bool showPopup = false}) async {
+    try {
+      final resp = await ref.read(magangApiProvider).getAnnouncements();
+      final items = (resp['data'] as List? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .toList();
+      final unread = await AnnouncementReadStore.filterUnread(items);
+      if (!mounted) return;
+      setState(() => _unreadAnnouncementCount = unread.length);
+
+      if (showPopup && unread.isNotEmpty && !_hasShownUnreadPopup) {
+        _hasShownUnreadPopup = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showUnreadAnnouncementDialog(unread);
+        });
+      }
+    } catch (_) {}
+  }
+
+  void _showUnreadAnnouncementDialog(List<Map<String, dynamic>> unread) {
+    final latest = unread.first;
+    final cat = latest['category'] as String? ?? 'pengumuman';
+    final (catLabel, catBg, catFg) = switch (cat) {
+      'libur'        => ('Info Libur',   const Color(0xFFCCFBF1), const Color(0xFF0F766E)),
+      'surat_edaran' => ('Surat Edaran', const Color(0xFFFEF3C7), const Color(0xFFB45309)),
+      'penting'      => ('Penting',      const Color(0xFFFEE2E2), const Color(0xFFB91C1C)),
+      _              => ('Pengumuman',   const Color(0xFFE0E7FF), const Color(0xFF4338CA)),
+    };
+    final hasAttachment = ((latest['attachment_url'] as String?) ?? '').isNotEmpty;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+        contentPadding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: catBg,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    catLabel,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: catFg,
+                    ),
+                  ),
+                ),
+                if (unread.length > 1) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    '+${unread.length - 1} lainnya',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _C.onSurfaceVar,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              latest['title'] as String? ?? 'Pengumuman Baru',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: _C.onSurface,
+                height: 1.3,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              latest['content'] as String? ?? '',
+              maxLines: 5,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                height: 1.5,
+                color: const Color(0xFF475569),
+              ),
+            ),
+            if (hasAttachment) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.picture_as_pdf_rounded, size: 14, color: _C.primary),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Tersedia lampiran surat edaran',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: _C.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await AnnouncementReadStore.markRead(latest);
+              if (ctx.mounted) Navigator.of(ctx).pop();
+              _checkUnreadAnnouncements(showPopup: false);
+            },
+            child: Text(
+              'Sudah Baca',
+              style: GoogleFonts.plusJakartaSans(
+                color: _C.onSurfaceVar,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          FilledButton(
+            onPressed: () async {
+              await AnnouncementReadStore.markRead(latest);
+              if (ctx.mounted) Navigator.of(ctx).pop();
+              if (mounted) {
+                await context.push('/announcements');
+                _checkUnreadAnnouncements(showPopup: false);
+              }
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: _C.primary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13),
+            ),
+            child: const Text('Buka Pengumuman'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _loadUserProfile() async {
@@ -1168,7 +1331,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   border: Border.all(color: _C.outlineVariant, width: 0.6),
                 ),
                 child: Text(
-                  '9 Layanan',
+                  '${features.length} Layanan',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
@@ -1187,34 +1350,66 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             crossAxisSpacing: 4,
             childAspectRatio: 1.05,
             children: features.map((f) {
+              final showUnreadBadge = f.$3 == '/announcements' && _unreadAnnouncementCount > 0;
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: () => context.push(f.$3),
+                  onTap: () async {
+                    await context.push(f.$3);
+                    if (f.$3 == '/announcements' && mounted) {
+                      _checkUnreadAnnouncements(showPopup: false);
+                    }
+                  },
                   borderRadius: BorderRadius.circular(10),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [f.$4, f.$5],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: f.$4.withValues(alpha: 0.28),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [f.$4, f.$5],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: f.$4.withValues(alpha: 0.28),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(f.$1, color: Colors.white, size: 19),
+                            alignment: Alignment.center,
+                            child: Icon(f.$1, color: Colors.white, size: 19),
+                          ),
+                          if (showUnreadBadge)
+                            Positioned(
+                              top: -4,
+                              right: -5,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: _C.primary,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: Colors.white, width: 1.5),
+                                ),
+                                child: Text(
+                                  _unreadAnnouncementCount > 9 ? '9+' : '$_unreadAnnouncementCount',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 5),
                       Text(

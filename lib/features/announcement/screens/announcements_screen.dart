@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../core/api/magang_api.dart';
+import '../announcement_read_store.dart';
 
 class _C {
   static const primary      = Color(0xFFDC2626);
@@ -28,6 +29,7 @@ class AnnouncementsScreen extends ConsumerStatefulWidget {
 
 class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
   List<Map<String, dynamic>> _items = [];
+  Set<String> _readKeys = {};
   bool _loading = true;
   String? _error;
   String _selectedCategory = 'all';
@@ -48,9 +50,11 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
       final list = (resp['data'] as List? ?? [])
           .whereType<Map<String, dynamic>>()
           .toList();
+      final readKeys = await AnnouncementReadStore.getReadKeys();
       if (mounted) {
         setState(() {
           _items = list;
+          _readKeys = readKeys;
           _loading = false;
         });
       }
@@ -190,6 +194,11 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
   }
 
   void _openDetail(Map<String, dynamic> item) {
+    AnnouncementReadStore.markRead(item).then((_) {
+      if (mounted) {
+        setState(() => _readKeys = {..._readKeys, AnnouncementReadStore.keyFor(item)});
+      }
+    });
     final (label, bg, fg, icon) = _categoryMeta(item['category'] as String?);
     final attachmentUrl = (item['attachment_url'] as String?)?.trim() ?? '';
     final title = item['title'] as String? ?? 'Pengumuman';
@@ -484,6 +493,7 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
                                 itemCount: _filtered.length,
                                 itemBuilder: (_, i) {
                                   final item = _filtered[i];
+                                  final isUnread = !_readKeys.contains(AnnouncementReadStore.keyFor(item));
                                   final (label, bg, fg, icon) = _categoryMeta(item['category'] as String?);
                                   final attachUrl = ((item['attachment_url'] as String?) ?? '').trim();
                                   final hasAttachment = attachUrl.isNotEmpty;
@@ -512,6 +522,24 @@ class _AnnouncementsScreenState extends ConsumerState<AnnouncementsScreen> {
                                         children: [
                                           Row(
                                             children: [
+                                              if (isUnread) ...[
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: _C.primary,
+                                                    borderRadius: BorderRadius.circular(999),
+                                                  ),
+                                                  child: Text(
+                                                    'BARU',
+                                                    style: GoogleFonts.plusJakartaSans(
+                                                      fontSize: 9,
+                                                      fontWeight: FontWeight.w800,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                              ],
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                 decoration: BoxDecoration(
